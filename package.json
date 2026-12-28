@@ -1,0 +1,71 @@
+{
+  "name": "gemini-chan-theme-vscode",
+  "displayName": "Gemini-chan Elements (VS Code Fork)",
+  "description": "VS Code / Antigravity IDE fork of OrangeOrcaDraws/gemini-chan-theme — Carbon, Neon, Helium, and Hydrogen themes with 0ms hot-swap animated SVG wallpapers and automatic model sync.",
+  "version": "2.0.3",
+  "publisher": "local-fork",
+  "license": "MIT",
+  "icon": "assets/logo.png",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Themes"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Gemini · Carbon",
+        "uiTheme": "vs-dark",
+        "path": "./themes/gemini-carbon-color-theme.json"
+      },
+      {
+        "label": "Gemini · Neon",
+        "uiTheme": "vs-dark",
+        "path": "./themes/gemini-neon-color-theme.json"
+      },
+      {
+        "label": "Gemini · Helium",
+        "uiTheme": "vs",
+        "path": "./themes/gemini-helium-color-theme.json"
+      },
+      {
+        "label": "Gemini · Hydrogen",
+        "uiTheme": "vs-dark",
+        "path": "./themes/gemini-hydrogen-color-theme.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "geminiChan.switchElement",
+        "title": "Gemini-chan: Switch Element (Carbon / Neon / Helium / Hydrogen)"
+      },
+      {
+        "command": "geminiChan.toggleAutoSync",
+        "title": "Gemini-chan: Toggle Auto-Sync with Active Gemini Model"
+      },
+      {
+        "command": "geminiChan.enableBg",
+        "title": "Gemini-chan: Enable Live Background"
+      },
+      {
+        "command": "geminiChan.disableBg",
+        "title": "Gemini-chan: Disable Live Background"
+      },
+      {
+        "command": "geminiChan.openPreview",
+        "title": "Gemini-chan: Open Animated Wallpaper Preview"
+      }
+    ],
+    "configuration": {
+      "title": "Gemini-chan Elements",
+      "properties": {
+        "geminiChan.cdpPort": {
+          "type": "number",
+          "default": 9222,
+          "description": "Local Chrome DevTools Protocol port for optional direct DOM model-selector syncing."
+        }
+      }
+    }
+  }
+}
