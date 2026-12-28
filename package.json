@@ -1,7 +1,7 @@
 {
   "name": "gemini-chan-theme-vscode",
   "displayName": "Gemini-chan Elements (VS Code Fork)",
-  "description": "VS Code / Antigravity IDE fork of OrangeOrcaDraws/gemini-chan-theme — Carbon, Neon, Helium, and Hydrogen themes with 0ms hot-swap animated SVG wallpapers and automatic model sync.",
+  "description": "IDE support of OrangeOrcaDraws/gemini-chan-theme (https://github.com/OrangeOrcaDraws/gemini-chan-theme) — Carbon, Neon, Helium & Hydrogen animated themes with 0ms hot-swap and automatic model sync.",
   "version": "2.0.3",
   "publisher": "local-fork",
   "license": "MIT",

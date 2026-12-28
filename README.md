@@ -1,6 +1,6 @@
 # Gemini-chan Elements — Antigravity IDE / VS Code Extension
 
-VS Code / Antigravity IDE fork of [OrangeOrcaDraws/gemini-chan-theme](https://github.com/OrangeOrcaDraws/gemini-chan-theme) with animated Gemini-chan SVG wallpapers and matching color themes for **Carbon**, **Neon**, **Helium**, and **Hydrogen**, plus automatic 0 ms hot-swap theme switching when you change models in Antigravity IDE.
+IDE support of [OrangeOrcaDraws/gemini-chan-theme: Gemini-chan Elements — Carbon, Neon & Helium animated UI theme trilogy for Google Antigravity](https://github.com/OrangeOrcaDraws/gemini-chan-theme) — adds animated SVG wallpapers and matching color themes for **Carbon**, **Neon**, **Helium**, and **Hydrogen**, plus automatic 0 ms hot-swap theme switching when you change models in Antigravity IDE.
 
 Everything is self-contained inside the extension — no external scripts or files in `~/.gemini/config/` are needed.
 
