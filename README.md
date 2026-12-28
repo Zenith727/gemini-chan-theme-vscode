@@ -21,11 +21,12 @@ Everything is self-contained inside the extension — no external scripts or fil
 
 ### Option 1: Install from `.vsix` (Recommended)
 
-1. Open Antigravity IDE (or VS Code).
-2. Open the **Extensions** view (`Ctrl+Shift+X`).
-3. Click the **`...`** menu at the top-right of the Extensions panel → **Install from VSIX...**
-4. Select `gemini-chan-theme-vscode-2.0.3.vsix`.
-5. Open the Command Palette (`Ctrl+Shift+P`), run **`Gemini-chan: Enable Live Background`**, and click **Reload Window**.
+1. Download `gemini-chan-theme-vscode-2.0.3.vsix` from [Releases](https://github.com/Zenith727/gemini-chan-theme-vscode/releases).
+2. Open Antigravity IDE (or VS Code).
+3. Open the **Extensions** view (`Ctrl+Shift+X`).
+4. Click the **`...`** menu at the top-right of the Extensions panel → **Install from VSIX...**
+5. Select `gemini-chan-theme-vscode-2.0.3.vsix`.
+6. Open the Command Palette (`Ctrl+Shift+P`), run **`Gemini-chan: Enable Live Background`**, and click **Reload Window**.
 
 ### Option 2: Manual Local Folder Install
 
