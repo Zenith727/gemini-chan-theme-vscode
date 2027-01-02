@@ -196,8 +196,9 @@ const CDP_DOM_OBSERVER_JS = `(() => {
 })();`;
 
 function startCdpDomHook(onLabel) {
-  if (typeof WebSocket !== 'function') return { dispose() {} };
+  if (typeof WebSocket !== 'function') return { isConnected: () => false, dispose() {} };
   let disposed = false;
+  let sawLabel = false;
   const sockets = new Map();
 
   const getCdpPort = () => {
@@ -231,6 +232,7 @@ function startCdpDomHook(onLabel) {
         try {
           const msg = JSON.parse(String(ev.data));
           if (msg.method === 'Runtime.bindingCalled' && msg.params && msg.params.name === '__gcModelSync') {
+            sawLabel = true;
             onLabel(msg.params.payload);
           } else if (msg.method === 'Page.frameNavigated') {
             send('Runtime.evaluate', { expression: CDP_DOM_OBSERVER_JS });
@@ -265,9 +267,10 @@ function startCdpDomHook(onLabel) {
   if (timer.unref) timer.unref();
 
   return {
-    isConnected: () => sockets.size > 0,
+    isConnected: () => sawLabel && [...sockets.values()].some((ws) => ws.readyState === 1),
     dispose: () => {
       disposed = true;
+      sawLabel = false;
       clearInterval(timer);
       for (const ws of sockets.values()) {
         try { ws.close(); } catch {}
@@ -537,6 +540,7 @@ function activate(context) {
   // 3) Optional CDP direct DOM observer on jetski-frame iframe when --remote-debugging-port is active
   let lastSeenEnum = '';
   let lastSeenOrchEnum = readConfigOrchestratorModel() || '';
+  let lastCdpLabel = '';
   const applyModelId = (rawId) => {
     if (!autoSync) return;
     const id = String(rawId || '').trim().toLowerCase();
@@ -550,40 +554,35 @@ function activate(context) {
     }
   };
 
+  const resolveAndApply = async (raw) => {
+    let elId = resolveModelToElement(raw);
+    if (!elId) {
+      await refreshDynamicEnumLabels();
+      elId = resolveModelToElement(raw);
+    }
+    if (elId) applyModelId(elId);
+    return elId;
+  };
+
   let cdpHook = null;
   const syncFromAgyState = async () => {
     if (!autoSync) return;
     const modelEnum = readPbtxtSelectedModel();
     if (!modelEnum || modelEnum === lastSeenEnum) return;
-    // Defer M537 to CDP when connected so Orchestrator (Carbon) is not overwritten with Neon
+    // Defer M537 to CDP only after CDP has seen a live model label so Orchestrator (Carbon) is not overwritten
     if (modelEnum === 'MODEL_PLACEHOLDER_M537' && cdpHook && cdpHook.isConnected()) {
       lastSeenEnum = modelEnum;
+      if (lastCdpLabel) await resolveAndApply(lastCdpLabel);
       return;
     }
-    let elId = resolveModelToElement(modelEnum);
-    if (!elId) {
-      await refreshDynamicEnumLabels();
-      elId = resolveModelToElement(modelEnum);
-    }
-    if (elId) {
-      lastSeenEnum = modelEnum;
-      applyModelId(elId);
-    }
+    if (await resolveAndApply(modelEnum)) lastSeenEnum = modelEnum;
   };
 
   const syncFromOrchConfig = async () => {
     if (!autoSync) return;
     const orchEnum = readConfigOrchestratorModel();
     if (!orchEnum || orchEnum === lastSeenOrchEnum) return;
-    let elId = resolveModelToElement(orchEnum);
-    if (!elId) {
-      await refreshDynamicEnumLabels();
-      elId = resolveModelToElement(orchEnum);
-    }
-    if (elId) {
-      lastSeenOrchEnum = orchEnum;
-      applyModelId(elId);
-    }
+    if (await resolveAndApply(orchEnum)) lastSeenOrchEnum = orchEnum;
   };
 
   syncFromAgyState();
@@ -605,13 +604,20 @@ function activate(context) {
   fs.watchFile(USER_CONFIG_FILE, { interval: 300 }, syncFromOrchConfig);
 
   cdpHook = startCdpDomHook(async (label) => {
-    let elId = resolveModelToElement(label);
-    if (!elId) {
-      await refreshDynamicEnumLabels();
-      elId = resolveModelToElement(label);
-    }
-    if (elId) applyModelId(elId);
+    lastCdpLabel = label;
+    await resolveAndApply(label);
   });
+
+  const setAutoSync = async (next) => {
+    autoSync = next;
+    if (context.globalState) await context.globalState.update('autoSync', autoSync);
+    updateStatus();
+    if (autoSync) {
+      lastSeenEnum = '';
+      syncFromAgyState();
+    }
+    vscode.window.showInformationMessage(`Gemini-chan model auto-sync: ${autoSync ? 'ON' : 'OFF'}`);
+  };
 
   const selectElement = async (el) => {
     await Promise.resolve(
@@ -633,7 +639,7 @@ function activate(context) {
     vscode.window.onDidChangeActiveColorTheme(() => {
       updateStatus();
       syncPanel();
-      // No disk rewrite or window reload needed — CSS contains all 3 theme classes and hot-swaps in 0ms!
+      // No disk rewrite or window reload needed — CSS contains all 4 theme classes and hot-swaps in 0ms!
     }),
     vscode.commands.registerCommand('geminiChan.switchElement', async () => {
       const pick = await vscode.window.showQuickPick(
@@ -642,16 +648,8 @@ function activate(context) {
       );
       if (pick) await selectElement(pick.el);
     }),
-    vscode.commands.registerCommand('geminiChan.toggleAutoSync', async () => {
-      autoSync = !autoSync;
-      if (context.globalState) await context.globalState.update('autoSync', autoSync);
-      updateStatus();
-      if (autoSync) {
-        lastSeenEnum = '';
-        syncFromAgyState();
-      }
-      vscode.window.showInformationMessage(`Gemini-chan model auto-sync: ${autoSync ? 'ON' : 'OFF'}`);
-    }),
+    vscode.commands.registerCommand('geminiChan.toggleAutoSync', () => setAutoSync(!autoSync)),
+    vscode.commands.registerCommand('geminiChan.disableAutoSync', () => setAutoSync(false)),
     vscode.commands.registerCommand('geminiChan.enableBg', async () => {
       try {
         applyPatch(context);

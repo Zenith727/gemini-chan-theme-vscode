@@ -43,6 +43,7 @@ IDE support of [OrangeOrcaDraws/gemini-chan-theme: Gemini-chan Elements — Carb
 - **`Gemini-chan: Disable Live Background`** — Cleanly removes the workbench CSS patch and deletes the copied `gemini-chan` workbench assets.
 - **`Gemini-chan: Switch Element`** *(also clickable on the bottom-right status bar)* — Manually switch between Carbon, Neon, Helium, and Hydrogen.
 - **`Gemini-chan: Toggle Auto-Sync with Active Gemini Model`** — Turns automatic model-to-theme syncing ON or OFF (`⚡` indicator in the status bar).
+- **`Gemini-chan: Disable Auto-Sync (Stop Auto-Switch)`** — Explicitly turns automatic theme switching OFF so the current theme stays locked.
 - **`Gemini-chan: Open Animated Wallpaper Preview`** — Opens a preview tab for any element's Home or Chat wallpaper.
 
 ---

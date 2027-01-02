@@ -45,6 +45,10 @@
         "title": "Gemini-chan: Toggle Auto-Sync with Active Gemini Model"
       },
       {
+        "command": "geminiChan.disableAutoSync",
+        "title": "Gemini-chan: Disable Auto-Sync (Stop Auto-Switch)"
+      },
+      {
         "command": "geminiChan.enableBg",
         "title": "Gemini-chan: Enable Live Background"
       },
